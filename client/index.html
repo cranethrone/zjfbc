@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>澳門彩票官方網站</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Microsoft YaHei', Arial, sans-serif; background: #ffffff; min-height: 100vh; color: #333; }
+    .header { background: linear-gradient(90deg, #c0392b, #e74c3c); padding: 20px; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+    .header h1 { font-size: 32px; text-shadow: 2px 2px 4px rgba(0,0,0,0.1); color: white; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+    .tab { padding: 12px 24px; background: #f8f9fa; border: 2px solid #dee2e6; border-radius: 8px; cursor: pointer; transition: all 0.3s; color: #333; font-size: 16px; }
+    .tab:hover { background: #e9ecef; transform: translateY(-2px); }
+    .tab.active { background: linear-gradient(90deg, #c0392b, #e74c3c); border-color: #e74c3c; color: white; }
+    .content { background: #f8f9fa; border-radius: 16px; padding: 30px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+    .current-issue { text-align: center; margin-bottom: 30px; padding: 20px; background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+    .issue-number { font-size: 24px; color: #e74c3c; margin-bottom: 15px; }
+    .countdown { font-size: 18px; color: #666; }
+    .lottery-ball { display: inline-block; width: 50px; height: 50px; background: #e74c3c; border-radius: 50%; line-height: 50px; text-align: center; font-size: 20px; font-weight: bold; margin: 5px; box-shadow: 0 4px 10px rgba(231,76,60,0.3); color: white; text-shadow: 1px 1px 2px rgba(0,0,0,0.3); }
+    .lottery-ball.special { background: #f39c12; }
+    .history-title { font-size: 22px; margin-bottom: 20px; color: #e74c3c; border-bottom: 2px solid rgba(231,76,60,0.2); padding-bottom: 10px; }
+    .history-item { display: flex; justify-content: space-between; align-items: center; padding: 15px; margin-bottom: 10px; background: white; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.05); transition: all 0.3s; }
+    .history-item:hover { background: #f8f9fa; transform: translateX(5px); }
+    .history-period { color: #e74c3c; font-weight: bold; }
+    .history-time { color: #666; font-size: 14px; }
+    .history-numbers { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+    .ball-small { display: inline-block; width: 32px; height: 32px; background: #e74c3c; border-radius: 50%; line-height: 32px; text-align: center; font-size: 14px; font-weight: bold; color: white; text-shadow: 1px 1px 2px rgba(0,0,0,0.3); }
+    .ball-small.special { background: #f39c12; }
+    .lottery-ball-container { display: inline-block; text-align: center; margin: 5px; }
+    .lottery-zodiac { display: block; font-size: 12px; color: #666; margin-top: 3px; }
+    .lottery-zodiac.special { color: #f39c12; }
+    .countdown-timer { background: linear-gradient(90deg, #3498db, #2980b9); color: white; padding: 8px 16px; border-radius: 20px; font-weight: bold; font-size: 14px; min-width: 200px; text-align: center; }
+    .live-window { background: #f8f9fa; border-radius: 16px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); min-height: 350px; display: flex; align-items: center; justify-content: center; }
+    .live-loading { text-align: center; color: #666; font-size: 16px; }
+    .live-stream { width: 100%; height: 350px; border-radius: 8px; overflow: hidden; }
+    .loading { text-align: center; padding: 50px; font-size: 18px; color: #666; }
+    .footer { text-align: center; padding: 20px; margin-top: 30px; color: #999; border-top: 1px solid #eee; }
+    .live-button { padding: 12px 24px; background: linear-gradient(90deg, #3498db, #2980b9); color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; transition: all 0.3s; margin-left: 10px; }
+    .live-button:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(52,152,219,0.4); }
+    .live-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; justify-content: center; align-items: center; }
+    .live-modal.show { display: flex; }
+    .live-modal-content { background: white; padding: 20px; border-radius: 12px; width: 90%; max-width: 800px; max-height: 80vh; }
+    .live-modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .live-modal-header h3 { color: #333; }
+    .close-modal { background: none; border: none; font-size: 24px; cursor: pointer; color: #999; }
+    .live-stream-container { position: relative; height: 400px; overflow: hidden; }
+    .live-stream-container iframe, .live-stream-container video { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
+    .live-stream-container div { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+    .live-buttons { display: flex; justify-content: center; gap: 10px; margin-top: 15px; }
+    .live-address-button { padding: 10px 20px; background: linear-gradient(90deg, #3498db, #2980b9); color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; transition: all 0.3s; }
+    .live-address-button:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(52,152,219,0.4); }
+    .live-address-button:disabled { background: #95a5a6; cursor: not-allowed; }
+    
+    /* 响应式设计 */
+    @media (max-width: 768px) {
+      .header h1 { font-size: 24px; }
+      .container { padding: 10px; }
+      .tab { padding: 8px 16px; font-size: 14px; }
+      .content { padding: 20px; }
+      .issue-number { font-size: 20px; }
+      .countdown { font-size: 16px; }
+      .lottery-ball { width: 40px; height: 40px; line-height: 40px; font-size: 16px; margin: 3px; }
+      .ball-small { width: 28px; height: 28px; line-height: 28px; font-size: 12px; }
+      .live-window { min-height: 250px; padding: 10px; }
+      .live-stream { height: 250px; }
+      .countdown-timer { padding: 6px 12px; font-size: 12px; min-width: 160px; }
+      .live-button { padding: 8px 16px; font-size: 12px; margin-left: 5px; }
+      .history-item { padding: 10px; }
+      .history-period { font-size: 14px; }
+      .history-time { font-size: 12px; }
+      .live-modal-content { padding: 10px; width: 95%; }
+      .live-buttons { gap: 5px; }
+      .live-address-button { padding: 8px 12px; font-size: 12px; }
+    }
+    
+    @media (max-width: 480px) {
+      .header h1 { font-size: 20px; padding: 10px; }
+      .container { padding: 5px; }
+      .tab { padding: 6px 12px; font-size: 12px; }
+      .content { padding: 15px; }
+      .issue-number { font-size: 18px; }
+      .countdown { font-size: 14px; }
+      .lottery-ball { width: 35px; height: 35px; line-height: 35px; font-size: 14px; margin: 2px; }
+      .ball-small { width: 24px; height: 24px; line-height: 24px; font-size: 10px; }
+      .live-window { min-height: 200px; padding: 5px; }
+      .live-stream { height: 200px; }
+      .countdown-timer { padding: 4px 8px; font-size: 10px; min-width: 140px; }
+      .live-button { padding: 6px 12px; font-size: 10px; margin-left: 3px; }
+      .history-item { padding: 8px; flex-direction: column; align-items: flex-start; gap: 5px; }
+      .history-numbers { width: 100%; justify-content: flex-start; }
+      .live-modal-content { padding: 5px; width: 98%; }
+      .live-buttons { flex-direction: column; align-items: center; gap: 3px; }
+      .live-address-button { padding: 6px 10px; font-size: 10px; width: 100%; max-width: 200px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>澳門彩票官方網站</h1>
+  </div>
+  <div class="container">
+    <div class="tabs" id="lotteryTabs"></div>
+    <div class="live-window" id="liveWindow">
+      <div class="live-loading">加載直播中...</div>
+      <div class="live-buttons" id="liveButtons">
+        <button class="live-address-button" id="liveBtn1" disabled onclick="openLiveStream('1')">直播地址1</button>
+        <button class="live-address-button" id="liveBtn2" disabled onclick="openLiveStream('2')">直播地址2</button>
+        <button class="live-address-button" id="liveBtn3" disabled onclick="openLiveStream('3')">直播地址3</button>
+      </div>
+    </div>
+    <div class="content" id="lotteryContent">
+      <div class="loading">加載中...</div>
+    </div>
+  </div>
+  <div class="footer">
+    <p>澳門彩票 © 2026 All Rights Reserved</p>
+  </div>
+  
+
+
+  <div class="live-modal" id="liveModal">
+    <div class="live-modal-content">
+      <div class="live-modal-header">
+        <h3>直播視頻</h3>
+        <button class="close-modal" onclick="closeLiveModal()">&times;</button>
+      </div>
+      <div class="live-stream-container" id="liveStreamContainer">
+        <p style="text-align: center; padding: 50px; color: #666;">加載直播中...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = 'http://localhost:3002';
+    let currentType = 'xam_lottery';
+
+    async function loadLotteryTypes() {
+      const response = await fetch(`${API_BASE}/api/lottery-types`);
+      const types = await response.json();
+      
+      const tabsContainer = document.getElementById('lotteryTabs');
+      tabsContainer.innerHTML = types.map(type => 
+        `<div class="tab ${type.code === currentType ? 'active' : ''}" onclick="switchTab('${type.code}')">${type.name_cn}</div>`
+      ).join('');
+      
+      if (types.length > 0) {
+        loadLotteryResults(currentType);
+      }
+    }
+
+    async function switchTab(code) {
+      currentType = code;
+      document.querySelectorAll('.tab').forEach(tab => {
+        tab.classList.toggle('active', tab.textContent.includes(getTypeName(code)));
+      });
+      document.querySelectorAll('.tab').forEach((tab, index) => {
+        const types = document.querySelectorAll('.tab');
+        if (tab.onclick.toString().includes(code)) {
+          tab.classList.add('active');
+        }
+      });
+      
+      const tabs = document.querySelectorAll('.tab');
+      tabs.forEach(tab => {
+        tab.classList.remove('active');
+        if (tab.getAttribute('onclick').includes(code)) {
+          tab.classList.add('active');
+        }
+      });
+      
+      loadLotteryResults(code);
+    }
+
+    function getTypeName(code) {
+      return code;
+    }
+
+    async function loadLotteryResults(typeCode) {
+      const content = document.getElementById('lotteryContent');
+      content.innerHTML = '<div class="loading">加載中...</div>';
+      
+      try {
+        const response = await fetch(`${API_BASE}/api/lottery-results/${typeCode}`);
+        const data = await response.json();
+        
+        if (!data.results || data.results.length === 0) {
+          content.innerHTML = '<div class="loading">暫無開獎數據</div>';
+          return;
+        }
+
+        const latestResult = data.results[0];
+        const numbers = latestResult.numbers.split(',');
+        const special = latestResult.special_number;
+        
+        let html = `
+          <div class="current-issue">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <div class="issue-number">第 ${latestResult.period} 期</div>
+              <div class="countdown-timer" id="countdown-${latestResult.period}"></div>
+            </div>
+            <div class="lottery-numbers">
+              ${numbers.map(n => {
+                const waveColor = getWaveColor(n);
+                const ballStyle = waveColor ? `background-color: ${waveColor}` : '';
+                return `<span class="lottery-ball-container"><span class="lottery-ball" style="${ballStyle}">${n}</span><span class="lottery-zodiac">${getZodiac(n)}</span></span>`;
+              }).join('')}
+              ${(function() {
+                const waveColor = getWaveColor(special);
+                const ballStyle = waveColor ? `background-color: ${waveColor}` : '';
+                return `<span class="lottery-ball-container"><span class="lottery-ball special" style="${ballStyle}">${special}</span><span class="lottery-zodiac special">${getZodiac(special)}</span></span>`;
+              })()}
+              ${latestResult.live_url ? `<button class="live-button" onclick="openLiveStream('${latestResult.live_url}')">直播</button>` : ''}
+            </div>
+            <div class="countdown">開獎時間：${formatOpenTime(latestResult.open_time)}</div>
+          </div>
+          <div class="history-title">歷史開獎記錄</div>
+        `;
+        
+        html += data.results.map(r => {
+          const nums = r.numbers.split(',');
+          const sp = r.special_number;
+          return `
+            <div class="history-item">
+              <div>
+                <div class="history-period">第 ${r.period} 期</div>
+                <div class="history-time">${r.open_time}</div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="history-numbers">
+                  ${nums.map(n => {
+                    const waveColor = getWaveColor(n);
+                    const ballStyle = waveColor ? `background-color: ${waveColor}` : '';
+                    return `<span class="lottery-ball-container"><span class="ball-small" style="${ballStyle}">${n}</span><span class="lottery-zodiac">${getZodiac(n)}</span></span>`;
+                  }).join('')}
+                  ${(function() {
+                    const waveColor = getWaveColor(sp);
+                    const ballStyle = waveColor ? `background-color: ${waveColor}` : '';
+                    return `<span class="lottery-ball-container"><span class="ball-small special" style="${ballStyle}">${sp}</span><span class="lottery-zodiac special">${getZodiac(sp)}</span></span>`;
+                  })()}
+                </div>
+                ${r.live_url ? `<button class="live-button" style="padding: 6px 12px; font-size: 12px; margin-left: 0;" onclick="openLiveStream('${r.live_url}')">回放</button>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+        
+        content.innerHTML = html;
+        
+        // 启动倒计时
+        startCountdown(latestResult.period);
+      } catch (error) {
+        content.innerHTML = '<div class="loading">加載失敗，請稍後重試</div>';
+      }
+    }
+    
+    function startCountdown(period) {
+      const timerElement = document.getElementById(`countdown-${period}`);
+      if (!timerElement) return;
+      
+      function updateCountdown() {
+        const now = new Date();
+        const target = new Date();
+        target.setHours(20, 30, 0, 0);
+        
+        // 如果当前时间已经过了20:30，设置为明天的20:30
+        if (now > target) {
+          target.setDate(target.getDate() + 1);
+        }
+        
+        const diff = target - now;
+        const hours = Math.floor(diff / (1000 * 60 * 60));
+        const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+        
+        timerElement.textContent = `距離開獎：${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+      }
+      
+      // 立即更新一次
+      updateCountdown();
+      
+      // 每秒更新一次
+      setInterval(updateCountdown, 1000);
+    }
+    
+    function formatOpenTime(timeString) {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = (now.getMonth() + 1).toString().padStart(2, '0');
+      const day = now.getDate().toString().padStart(2, '0');
+      
+      return `${year}-${month}-${day} 20:30`;
+    }
+
+    loadLotteryTypes();
+    loadLiveStream();
+    
+    let liveUrls = { liveUrl1: '', liveUrl2: '', liveUrl3: '' };
+    
+    async function loadLiveStream() {
+      try {
+        const response = await fetch(`${API_BASE}/api/settings/live`);
+        const data = await response.json();
+        
+        liveUrls = {
+          liveUrl1: data.liveUrl1 || '',
+          liveUrl2: data.liveUrl2 || '',
+          liveUrl3: data.liveUrl3 || ''
+        };
+        
+        // 更新直播按钮状态
+        document.getElementById('liveBtn1').disabled = !liveUrls.liveUrl1;
+        document.getElementById('liveBtn2').disabled = !liveUrls.liveUrl2;
+        document.getElementById('liveBtn3').disabled = !liveUrls.liveUrl3;
+        
+        // 显示默认直播流（第一个有地址的）
+        const defaultUrl = liveUrls.liveUrl1 || liveUrls.liveUrl2 || liveUrls.liveUrl3;
+        if (defaultUrl) {
+          const liveWindow = document.getElementById('liveWindow');
+          const liveContent = `
+            ${defaultUrl.startsWith('http://') || defaultUrl.startsWith('https://') ? 
+              (defaultUrl.includes('youtube.com') || defaultUrl.includes('youtu.be') ? 
+                `<iframe src="${defaultUrl}" class="live-stream" allowfullscreen></iframe>` :
+                defaultUrl.includes('.m3u8') || defaultUrl.includes('hls') ? 
+                `<video class="live-stream" controls autoplay>
+                  <source src="${defaultUrl}" type="application/x-mpegURL">
+                  您的浏览器不支持HLS流。
+                </video>` :
+                defaultUrl.includes('.mp4') || defaultUrl.includes('.mkv') || defaultUrl.includes('.avi') || defaultUrl.includes('.mov') ? 
+                `<video class="live-stream" controls autoplay>
+                  <source src="${defaultUrl}">
+                  您的浏览器不支持此视频格式。
+                </video>` :
+                `<div style="text-align: center; padding: 50px; color: #666;">
+                  <p>直播流地址: ${defaultUrl}</p>
+                  <button style="margin-top: 20px; padding: 10px 20px; background: #3498db; color: white; border: none; border-radius: 4px; cursor: pointer;" onclick="tryPlayHttpStream('${defaultUrl}')">尝试播放</button>
+                </div>`
+              ) :
+              `<div class="live-loading">不支持的直播流格式</div>`
+            }
+            <div class="live-buttons" id="liveButtons">
+              <button class="live-address-button" id="liveBtn1" ${!liveUrls.liveUrl1 ? 'disabled' : ''} onclick="openLiveStream('1')">直播地址1</button>
+              <button class="live-address-button" id="liveBtn2" ${!liveUrls.liveUrl2 ? 'disabled' : ''} onclick="openLiveStream('2')">直播地址2</button>
+              <button class="live-address-button" id="liveBtn3" ${!liveUrls.liveUrl3 ? 'disabled' : ''} onclick="openLiveStream('3')">直播地址3</button>
+            </div>
+          `;
+          liveWindow.innerHTML = liveContent;
+        } else {
+          document.getElementById('liveWindow').innerHTML = `
+            <div class="live-loading">暫無直播流</div>
+            <div class="live-buttons" id="liveButtons">
+              <button class="live-address-button" id="liveBtn1" disabled onclick="openLiveStream('1')">直播地址1</button>
+              <button class="live-address-button" id="liveBtn2" disabled onclick="openLiveStream('2')">直播地址2</button>
+              <button class="live-address-button" id="liveBtn3" disabled onclick="openLiveStream('3')">直播地址3</button>
+            </div>
+          `;
+        }
+      } catch (error) {
+        document.getElementById('liveWindow').innerHTML = `
+          <div class="live-loading">直播加载失败</div>
+          <div class="live-buttons" id="liveButtons">
+            <button class="live-address-button" id="liveBtn1" disabled onclick="openLiveStream('1')">直播地址1</button>
+            <button class="live-address-button" id="liveBtn2" disabled onclick="openLiveStream('2')">直播地址2</button>
+            <button class="live-address-button" id="liveBtn3" disabled onclick="openLiveStream('3')">直播地址3</button>
+          </div>
+        `;
+      }
+    }
+    
+    function openLiveStream(liveUrl) {
+      console.log('openLiveStream called with:', liveUrl);
+      let urlToPlay = liveUrl;
+      
+      // 处理直播地址编号
+      if (liveUrl === '1') {
+        urlToPlay = liveUrls.liveUrl1;
+        console.log('Using liveUrl1:', urlToPlay);
+      } else if (liveUrl === '2') {
+        urlToPlay = liveUrls.liveUrl2;
+        console.log('Using liveUrl2:', urlToPlay);
+      } else if (liveUrl === '3') {
+        urlToPlay = liveUrls.liveUrl3;
+        console.log('Using liveUrl3:', urlToPlay);
+      } else {
+        console.log('Using direct URL:', urlToPlay);
+      }
+      
+      if (urlToPlay) {
+        console.log('URL to play:', urlToPlay);
+        const container = document.getElementById('liveStreamContainer');
+        console.log('Container element:', container);
+        
+        let content = '';
+        if (urlToPlay.startsWith('rtmp://')) {
+          // 对于RTMP流，使用浏览器原生支持的方式
+          content = `
+            <div style="background: #000; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; color: white; padding: 20px;">
+              <h3>RTMP直播流</h3>
+              <p style="margin: 10px 0;">直播地址: ${urlToPlay}</p>
+              <p style="margin: 10px 0; text-align: center;">由于浏览器安全限制，RTMP流需要通过专业播放器打开</p>
+              <div style="margin: 20px 0; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;">
+                <button style="padding: 10px 20px; background: #3498db; color: white; border: none; border-radius: 4px; cursor: pointer;" onclick="copyToClipboard('${urlToPlay}')">复制直播地址</button>
+                <button style="padding: 10px 20px; background: #27ae60; color: white; border: none; border-radius: 4px; cursor: pointer;" onclick="testLiveStream('${urlToPlay}')">测试直播流</button>
+              </div>
+              <div style="margin-top: 20px; font-size: 14px; color: #ccc;">
+                <p>推荐使用以下播放器:</p>
+                <ul style="list-style: none; padding: 0; margin: 10px 0;">
+                  <li>• VLC Media Player (免费)</li>
+                  <li>• PotPlayer (免费)</li>
+                  <li>• OBS Studio (免费)</li>
+                </ul>
+              </div>
+            </div>
+          `;
+        } else if (urlToPlay.startsWith('http://') || urlToPlay.startsWith('https://')) {
+          // 对于HTTP/HTTPS流，使用iframe或video元素
+          if (urlToPlay.includes('youtube.com') || urlToPlay.includes('youtu.be')) {
+            // YouTube链接
+            content = `<iframe src="${urlToPlay}" allowfullscreen style="width: 100%; height: 100%; border: none;"></iframe>`;
+          } else if (urlToPlay.includes('.m3u8') || urlToPlay.includes('hls')) {
+            // HLS流
+            content = `
+              <video style="width: 100%; height: 100%;" controls autoplay>
+                <source src="${urlToPlay}" type="application/x-mpegURL">
+                您的浏览器不支持HLS流。
+              </video>
+            `;
+          } else if (urlToPlay.includes('.mp4') || urlToPlay.includes('.mkv') || urlToPlay.includes('.avi') || urlToPlay.includes('.mov')) {
+            // 视频文件
+            content = `
+              <video style="width: 100%; height: 100%;" controls autoplay>
+                <source src="${urlToPlay}">
+                您的浏览器不支持此视频格式。
+              </video>
+            `;
+          } else {
+            // 其他HTTP流
+            content = `
+              <div style="background: #f8f9fa; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; color: #333; padding: 20px;">
+                <h3>HTTP直播流</h3>
+                <p style="margin: 10px 0;">直播地址: ${urlToPlay}</p>
+                <div style="margin: 20px 0;">
+                  <button style="padding: 12px 24px; background: #3498db; color: white; border: none; border-radius: 4px; cursor: pointer;" onclick="tryPlayHttpStream('${urlToPlay}')">尝试播放</button>
+                </div>
+                <p style="margin-top: 20px; font-size: 14px; color: #666; text-align: center;">
+                  点击上方按钮尝试直接播放此流地址<br>
+                  如果无法播放，请复制地址到支持的播放器中打开
+                </p>
+              </div>
+            `;
+          }
+        } else {
+          content = `<div style="text-align: center; padding: 50px; color: #666;">不支持的直播流格式</div>`;
+        }
+        
+        console.log('Setting container content:', content);
+        container.innerHTML = content;
+        
+        const modal = document.getElementById('liveModal');
+        console.log('Modal element:', modal);
+        modal.classList.add('show');
+        console.log('Modal shown');
+      } else {
+        console.log('No URL to play');
+        alert('暫無直播流地址');
+      }
+    }
+    
+    function closeLiveModal() {
+      document.getElementById('liveModal').classList.remove('show');
+      document.getElementById('liveStreamContainer').innerHTML = '<p style="text-align: center; padding: 50px; color: #666;">加載直播中...</p>';
+    }
+    
+
+    
+    function testLiveStream(url) {
+      // 简单的直播流测试
+      fetch('/api/test-live', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url })
+      }).then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            alert('直播流测试成功！');
+          } else {
+            alert('直播流测试失败：' + data.error);
+          }
+        })
+        .catch(err => {
+          alert('测试失败，请检查网络连接');
+        });
+    }
+    
+    function tryPlayHttpStream(url) {
+      const container = document.getElementById('liveStreamContainer');
+      container.innerHTML = `
+        <video style="width: 100%; height: 100%;" controls autoplay>
+          <source src="${url}">
+          您的浏览器不支持此视频格式。
+        </video>
+        <div style="margin-top: 10px; text-align: center;">
+          <button style="padding: 8px 16px; background: #3498db; color: white; border: none; border-radius: 4px; cursor: pointer;" onclick="copyToClipboard('${url}')">复制直播地址</button>
+        </div>
+      `;
+    }
+    
+    function copyToClipboard(text) {
+      navigator.clipboard.writeText(text).then(() => {
+        alert('直播地址已复制到剪贴板');
+      }).catch(err => {
+        alert('复制失败，请手动复制');
+      });
+    }
+
+    function getZodiac(number) {
+      const num = parseInt(number);
+      if (isNaN(num) || num < 1 || num > 49) return '';
+      
+      const currentYear = new Date().getFullYear();
+      let zodiacOrder;
+      
+      if (currentYear === 2026) {
+        // 2026年马年的特殊映射：01=马, 02=蛇, 03=龙, 04=兔, 05=虎, 06=牛, 07=鼠, 08=猪, 09=狗, 10=鸡, 11=猴, 12=羊
+        zodiacOrder = ['馬', '蛇', '龍', '兔', '虎', '牛', '鼠', '豬', '狗', '雞', '猴', '羊'];
+      } else {
+        // 其他年份的默认顺序
+        zodiacOrder = ['鼠', '牛', '虎', '兔', '龍', '蛇', '馬', '羊', '猴', '雞', '狗', '豬'];
+      }
+      
+      const index = (num - 1) % 12;
+      return zodiacOrder[index];
+    }
+    
+    function getWaveColor(number) {
+      const num = parseInt(number);
+      if (isNaN(num) || num < 1 || num > 49) return '';
+      
+      // 红波数字
+      const redWave = [1, 2, 8, 13, 7, 12, 19, 24, 29, 34, 40, 45, 23, 30, 18, 35, 46];
+      // 绿波数字
+      const greenWave = [16, 49, 38, 21, 6, 5, 28, 44, 17, 33, 11, 27, 43, 22, 39, 32];
+      // 蓝波数字
+      const blueWave = [42, 3, 4, 15, 48, 9, 36, 20, 41, 10, 25, 26, 37, 31, 14, 47];
+      
+      if (redWave.includes(num)) return '#e74c3c';
+      if (greenWave.includes(num)) return '#27ae60';
+      if (blueWave.includes(num)) return '#3498db';
+      return '';
+    }
+  </script>
+</body>
+</html>
